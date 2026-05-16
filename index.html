@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Aprenda como criar músicas virais em 5 minutos usando IA. Método simples com ChatGPT, Suno e Audiomee. Sem estúdio, sem conhecimento técnico." />
+  <meta name="keywords" content="música viral, IA, inteligência artificial, Suno, ChatGPT, criar música, música com IA" />
+  <meta property="og:title" content="Crie Músicas Virais em 5 Minutos com IA" />
+  <meta property="og:description" content="Método usado por creators para criar músicas rapidamente. Sem estúdio. Sem conhecimento técnico." />
+  <title>Crie Músicas Virais em 5 Minutos com IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── DESIGN TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --bg:          #06060f;
+      --bg2:         #0c0c1a;
+      --surface:     rgba(255,255,255,0.04);
+      --surface2:    rgba(255,255,255,0.07);
+      --border:      rgba(255,255,255,0.08);
+      --border2:     rgba(255,255,255,0.14);
+      --text:        #f1f1f5;
+      --muted:       #8b8b9e;
+      --subtle:      #4a4a60;
+      --purple:      #7c3aed;
+      --blue:        #3b82f6;
+      --cyan:        #06b6d4;
+      --green:       #10b981;
+      --grad:        linear-gradient(135deg, #7c3aed 0%, #3b82f6 50%, #06b6d4 100%);
+      --grad-soft:   linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(59,130,246,0.1) 50%, rgba(6,182,212,0.15) 100%);
+      --glow-purple: 0 0 60px rgba(124,58,237,0.25);
+      --glow-blue:   0 0 60px rgba(59,130,246,0.2);
+      --glow-cyan:   0 0 60px rgba(6,182,212,0.2);
+      --radius:      16px;
+      --radius-lg:   24px;
+      --radius-xl:   32px;
+    }
+
+    /* ─── RESET & BASE ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+    ul { list-style: none; }
+
+    /* ─── NOISE OVERLAY ─────────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; opacity: 0.4;
+    }
+
+    /* ─── UTILITY ───────────────────────────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+    .grad-text {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .glass {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ─── NAV ───────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 16px 0;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(6,6,15,0.85);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 18px; font-weight: 800; letter-spacing: -0.5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--grad); animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(124,58,237,0); }
+    }
+    .nav-cta {
+      background: var(--grad); color: #fff; font-weight: 600; font-size: 14px;
+      padding: 10px 22px; border-radius: 100px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.88; transform: scale(0.98); }
+
+    /* ─── HERO ──────────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center;
+      padding: 120px 0 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg-glow {
+      position: absolute; border-radius: 50%; filter: blur(120px); pointer-events: none;
+    }
+    .hero-bg-glow-1 {
+      width: 600px; height: 600px; top: -150px; left: -150px;
+      background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%);
+    }
+    .hero-bg-glow-2 {
+      width: 500px; height: 500px; bottom: -100px; right: -100px;
+      background: radial-gradient(circle, rgba(6,182,212,0.14) 0%, transparent 70%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.3);
+      padding: 6px 16px; border-radius: 100px; font-size: 13px; font-weight: 500;
+      color: #a78bfa; margin-bottom: 28px;
+      animation: fade-in-down 0.8s ease both;
+    }
+    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; animation: pulse-dot 2s infinite; }
+    .hero-h1 {
+      font-size: clamp(36px, 5vw, 64px); font-weight: 900; line-height: 1.05;
+      letter-spacing: -2px; margin-bottom: 20px;
+      animation: fade-in-up 0.9s 0.1s ease both;
+    }
+    .hero-sub {
+      font-size: clamp(17px, 2vw, 21px); color: var(--muted); font-weight: 400;
+      margin-bottom: 36px; line-height: 1.5;
+      animation: fade-in-up 0.9s 0.2s ease both;
+    }
+    .hero-proof {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px;
+      animation: fade-in-up 0.9s 0.3s ease both;
+    }
+    .hero-proof-item {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 100px; font-size: 13px; color: var(--muted);
+    }
+    .hero-proof-item svg { flex-shrink: 0; }
+    .hero-ctas {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      animation: fade-in-up 0.9s 0.4s ease both;
+    }
+    .btn-primary {
+      background: var(--grad); color: #fff; font-weight: 700; font-size: 16px;
+      padding: 16px 32px; border-radius: 100px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 40px rgba(124,58,237,0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 60px rgba(124,58,237,0.55); }
+    .btn-secondary {
+      background: var(--surface); border: 1px solid var(--border2); color: var(--text);
+      font-weight: 600; font-size: 16px; padding: 16px 32px; border-radius: 100px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-secondary:hover { background: var(--surface2); border-color: rgba(255,255,255,0.22); }
+
+    /* ─── HERO MOCKUP ───────────────────────────────────────────────── */
+    .hero-mockup {
+      position: relative; animation: fade-in-right 1s 0.3s ease both;
+    }
+    .mockup-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid var(--border2); border-radius: var(--radius-xl);
+      padding: 24px; backdrop-filter: blur(20px);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5), var(--glow-purple);
+    }
+    .mockup-topbar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 20px;
+    }
+    .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .mockup-dot-r { background: #ff5f57; }
+    .mockup-dot-y { background: #febc2e; }
+    .mockup-dot-g { background: #28c840; }
+    .mockup-title-bar {
+      flex: 1; background: rgba(255,255,255,0.05); border-radius: 6px;
+      height: 22px; margin-left: 8px;
+      display: flex; align-items: center; padding: 0 10px;
+      font-size: 11px; color: var(--subtle);
+    }
+    .mockup-prompt-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .mockup-prompt-box {
+      background: rgba(0,0,0,0.3); border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 12px; padding: 14px 16px; font-size: 13px; color: #c4b5fd;
+      line-height: 1.5; margin-bottom: 16px;
+    }
+    .mockup-prompt-cursor {
+      display: inline-block; width: 2px; height: 14px;
+      background: #a78bfa; margin-left: 2px; vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+    .mockup-btn-generate {
+      width: 100%; background: var(--grad); color: #fff; font-weight: 600; font-size: 14px;
+      padding: 12px; border-radius: 10px; border: none; cursor: default;
+      margin-bottom: 20px;
+    }
+    .mockup-waveform {
+      display: flex; align-items: center; gap: 3px; height: 48px; margin-bottom: 16px;
+    }
+    .wv-bar {
+      flex: 1; border-radius: 3px;
+      background: linear-gradient(to top, rgba(124,58,237,0.6), rgba(6,182,212,0.6));
+      animation: wave-anim var(--d, 1.2s) ease-in-out infinite alternate;
+    }
+    @keyframes wave-anim { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+    .mockup-tracks { display: flex; flex-direction: column; gap: 8px; }
+    .track-item {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.04); border-radius: 8px; padding: 8px 12px;
+    }
+    .track-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .track-info { flex: 1; }
+    .track-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .track-bar-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 4px; }
+    .track-bar-fill { height: 100%; border-radius: 2px; }
+
+    /* ─── SECTION HEADERS ───────────────────────────────────────────── */
+    .section-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--muted); margin-bottom: 16px;
+    }
+    .section-label-line { width: 24px; height: 1px; background: var(--grad); }
+    .section-h2 { font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px; }
+    .section-sub { font-size: 18px; color: var(--muted); max-width: 560px; }
+
+    /* ─── PROBLEM SECTION ───────────────────────────────────────────── */
+    .problem { padding: 120px 0; position: relative; }
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 64px; }
+    .problem-card {
+      border-radius: var(--radius-lg); padding: 36px;
+      position: relative; overflow: hidden;
+    }
+    .problem-card-before {
+      background: linear-gradient(135deg, rgba(255,60,60,0.06) 0%, rgba(255,60,60,0.02) 100%);
+      border: 1px solid rgba(255,60,60,0.15);
+    }
+    .problem-card-after {
+      background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(6,182,212,0.04) 100%);
+      border: 1px solid rgba(16,185,129,0.2);
+    }
+    .problem-card-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+      margin-bottom: 24px; display: flex; align-items: center; gap: 8px;
+    }
+    .label-before { color: #f87171; }
+    .label-after { color: #34d399; }
+    .problem-list { display: flex; flex-direction: column; gap: 12px; }
+    .problem-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 15px; color: var(--muted);
+    }
+    .problem-item-icon { margin-top: 2px; flex-shrink: 0; }
+
+    /* ─── METHOD SECTION ────────────────────────────────────────────── */
+    .method { padding: 120px 0; }
+    .method-header { text-align: center; margin-bottom: 80px; }
+    .method-header .section-label { justify-content: center; }
+    .method-header .section-sub { margin: 0 auto; }
+    .steps { display: flex; flex-direction: column; gap: 40px; }
+    .step-card {
+      border-radius: var(--radius-xl); padding: 48px;
+      position: relative; overflow: hidden;
+    }
+    .step-card-1 {
+      background: linear-gradient(135deg, rgba(124,58,237,0.1) 0%, rgba(59,130,246,0.05) 100%);
+      border: 1px solid rgba(124,58,237,0.2);
+    }
+    .step-card-2 {
+      background: linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(6,182,212,0.05) 100%);
+      border: 1px solid rgba(59,130,246,0.2);
+    }
+    .step-card-3 {
+      background: linear-gradient(135deg, rgba(6,182,212,0.1) 0%, rgba(16,185,129,0.05) 100%);
+      border: 1px solid rgba(6,182,212,0.2);
+    }
+    .step-number {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 48px; height: 48px; border-radius: 14px; font-weight: 800; font-size: 20px;
+      margin-bottom: 24px; position: relative;
+    }
+    .step-number-1 { background: rgba(124,58,237,0.2); color: #a78bfa; }
+    .step-number-2 { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    .step-number-3 { background: rgba(6,182,212,0.2); color: #67e8f9; }
+    .step-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .step-content {}
+    .step-h3 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 12px; }
+    .step-desc { font-size: 16px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+    .step-tips { display: flex; flex-direction: column; gap: 10px; }
+    .step-tip {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--muted);
+    }
+    .tip-bullet {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+    .tip-bullet-purple { background: #a78bfa; }
+    .tip-bullet-blue { background: #93c5fd; }
+    .tip-bullet-cyan { background: #67e8f9; }
+
+    /* Prompt visual block */
+    .prompt-visual {
+      background: rgba(0,0,0,0.4); border: 1px solid rgba(124,58,237,0.3);
+      border-radius: var(--radius); padding: 20px; position: relative;
+    }
+    .prompt-visual-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 2px;
+      color: #a78bfa; font-weight: 700; margin-bottom: 12px;
+    }
+    .prompt-text { font-size: 13px; color: #c4b5fd; line-height: 1.7; }
+    .prompt-tag {
+      display: inline-block; background: rgba(124,58,237,0.2); color: #a78bfa;
+      border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 600;
+    }
+    .prompt-hint {
+      margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(124,58,237,0.15);
+      font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .hint-icon { color: #fbbf24; }
+
+    /* Flow visual */
+    .flow-visual { display: flex; flex-direction: column; gap: 8px; }
+    .flow-item {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--text);
+    }
+    .flow-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .flow-arrow { text-align: center; color: var(--subtle); font-size: 18px; }
+    .flow-final {
+      background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.1));
+      border-color: rgba(59,130,246,0.3);
+    }
+
+    /* Stems visual */
+    .stems-visual { display: flex; flex-direction: column; gap: 8px; }
+    .stem-item {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 14px;
+    }
+    .stem-color { width: 4px; height: 32px; border-radius: 2px; flex-shrink: 0; }
+    .stem-info { flex: 1; }
+    .stem-name { font-size: 13px; font-weight: 600; }
+    .stem-sub { font-size: 11px; color: var(--muted); }
+    .stem-wv { display: flex; gap: 2px; align-items: center; height: 24px; }
+    .stem-wv-bar { width: 3px; border-radius: 2px; animation: wave-anim var(--d, 1.2s) ease-in-out infinite alternate; }
+
+    /* Voice visual */
+    .voice-visual {
+      background: rgba(0,0,0,0.3); border: 1px solid rgba(6,182,212,0.25);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .voice-steps { display: flex; flex-direction: column; gap: 10px; }
+    .voice-step-item {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 14px; color: var(--muted);
+    }
+    .voice-step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(6,182,212,0.2); color: #67e8f9;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .voice-result {
+      margin-top: 16px; padding: 14px;
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2);
+      border-radius: 10px; font-size: 13px; color: #34d399;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ─── WHY SECTION ───────────────────────────────────────────────── */
+    .why { padding: 120px 0; }
+    .why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 64px; }
+    .why-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 36px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .why-card:hover { border-color: var(--border2); transform: translateY(-4px); }
+    .why-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 20px;
+    }
+    .why-h4 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .why-text { font-size: 15px; color: var(--muted); line-height: 1.7; }
+
+    /* ─── STATS STRIP ───────────────────────────────────────────────── */
+    .stats-strip { padding: 64px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; text-align: center; }
+    .stat-num { font-size: 42px; font-weight: 900; letter-spacing: -2px; }
+    .stat-label { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    /* ─── CTA SECTION ───────────────────────────────────────────────── */
+    .cta-section {
+      padding: 140px 0; text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-bg-glow {
+      position: absolute; width: 800px; height: 800px;
+      top: 50%; left: 50%; transform: translate(-50%,-50%);
+      background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .cta-h2 { font-size: clamp(32px, 5vw, 60px); font-weight: 900; letter-spacing: -2px; line-height: 1.1; margin-bottom: 20px; }
+    .cta-sub { font-size: 19px; color: var(--muted); max-width: 520px; margin: 0 auto 48px; }
+    .cta-main-btn {
+      background: var(--grad); color: #fff; font-weight: 800; font-size: 18px;
+      padding: 20px 48px; border-radius: 100px; display: inline-block;
+      box-shadow: 0 0 60px rgba(124,58,237,0.5), 0 0 120px rgba(124,58,237,0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: cta-pulse 3s ease-in-out infinite;
+    }
+    @keyframes cta-pulse {
+      0%,100% { box-shadow: 0 0 60px rgba(124,58,237,0.5), 0 0 120px rgba(124,58,237,0.2); }
+      50% { box-shadow: 0 0 80px rgba(124,58,237,0.7), 0 0 160px rgba(124,58,237,0.3); }
+    }
+    .cta-main-btn:hover { transform: scale(1.03); }
+    .cta-microcopy { margin-top: 20px; font-size: 13px; color: var(--subtle); }
+
+    /* ─── FAQ ───────────────────────────────────────────────────────── */
+    .faq { padding: 0 0 120px; }
+    .faq-grid { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .faq-item.open { border-color: rgba(124,58,237,0.3); }
+    .faq-question {
+      width: 100%; padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 15px; font-weight: 600; color: var(--text);
+      background: none; cursor: pointer; text-align: left; gap: 16px;
+    }
+    .faq-chevron {
+      width: 20px; height: 20px; flex-shrink: 0; color: var(--muted);
+      transition: transform 0.3s;
+    }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); color: #a78bfa; }
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s;
+      padding: 0 24px;
+    }
+    .faq-item.open .faq-answer { padding: 0 24px 20px; }
+    .faq-answer p { font-size: 15px; color: var(--muted); line-height: 1.7; }
+
+    /* ─── FOOTER ────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0; text-align: center;
+    }
+    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .footer-logo { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .footer-text { font-size: 13px; color: var(--subtle); }
+
+    /* ─── SCROLL PROGRESS ───────────────────────────────────────────── */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; z-index: 200;
+      background: var(--grad); width: 0; transition: width 0.1s;
+    }
+
+    /* ─── ANIMATIONS ────────────────────────────────────────────────── */
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-in-down {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-in-right {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .hero-mockup { animation: fade-in-right 1s 0.3s ease both; }
+    .mockup-float { animation: float 6s ease-in-out infinite; }
+
+    /* ─── RESPONSIVE ────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .hero-mockup { order: -1; }
+      .problem-grid { grid-template-columns: 1fr; }
+      .step-grid { grid-template-columns: 1fr; }
+      .why-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    }
+    @media (max-width: 600px) {
+      .hero-ctas { flex-direction: column; }
+      .btn-primary, .btn-secondary { width: 100%; text-align: center; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .step-card { padding: 28px 22px; }
+      .section-h2 { letter-spacing: -0.8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── SCROLL PROGRESS ─────────────────────────────────────────────── -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ─── NAV ────────────────────────────────────────────────────────── -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-dot"></div>
+      <span class="grad-text">ViralAI</span>
+    </div>
+    <a href="#cta" class="nav-cta">Começar Agora</a>
+  </div>
+</nav>
+
+<!-- ─── HERO ────────────────────────────────────────────────────────── -->
+<section class="hero" id="hero">
+  <div class="hero-bg-glow hero-bg-glow-1"></div>
+  <div class="hero-bg-glow hero-bg-glow-2"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <div class="hero-badge-dot"></div>
+          Método testado por creators digitais
+        </div>
+        <h1 class="hero-h1">
+          Crie músicas<br />
+          <span class="grad-text">virais em 5 min</span><br />
+          usando IA
+        </h1>
+        <p class="hero-sub">
+          Mesmo sem saber produzir, mixar ou cantar.<br />
+          Só você, um prompt e as ferramentas certas.
+        </p>
+        <div class="hero-proof">
+          <div class="hero-proof-item">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path fill="#34d399" d="M13 10h7l-9 13v-9H4l9-13v9Z"/></svg>
+            Sem estúdio
+          </div>
+          <div class="hero-proof-item">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path fill="#a78bfa" d="M9 12l2 2 4-4m5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Sem conhecimento técnico
+          </div>
+          <div class="hero-proof-item">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path fill="#67e8f9" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+            Sem anos de estudo
+          </div>
+        </div>
+        <div class="hero-ctas">
+          <a href="#method" class="btn-primary">Aprender Agora →</a>
+          <a href="#problem" class="btn-secondary">Ver Método</a>
+        </div>
+      </div>
+
+      <!-- MOCKUP -->
+      <div class="hero-mockup">
+        <div class="mockup-card mockup-float">
+          <div class="mockup-topbar">
+            <div class="mockup-dot mockup-dot-r"></div>
+            <div class="mockup-dot mockup-dot-y"></div>
+            <div class="mockup-dot mockup-dot-g"></div>
+            <div class="mockup-title-bar">suno.com — criar música</div>
+          </div>
+
+          <div class="mockup-prompt-label">✦ Seu Prompt</div>
+          <div class="mockup-prompt-box">
+            Música eletrônica com vibe sunset festival, vocal emocional, drop poderoso, build-up melódico<span class="mockup-prompt-cursor"></span>
+          </div>
+
+          <button class="mockup-btn-generate">⚡ Gerar com IA</button>
+
+          <div class="mockup-prompt-label">🎵 Gerando...</div>
+          <div class="mockup-waveform" id="heroWave"></div>
+
+          <div class="mockup-tracks">
+            <div class="track-item">
+              <div class="track-icon" style="background:rgba(124,58,237,0.2)">🎤</div>
+              <div class="track-info">
+                <div class="track-name">Vocal Principal</div>
+                <div class="track-bar-wrap"><div class="track-bar-fill" style="background:linear-gradient(90deg,#7c3aed,#a78bfa);width:82%"></div></div>
+              </div>
+            </div>
+            <div class="track-item">
+              <div class="track-icon" style="background:rgba(59,130,246,0.2)">🥁</div>
+              <div class="track-info">
+                <div class="track-name">Drums & Bass</div>
+                <div class="track-bar-wrap"><div class="track-bar-fill" style="background:linear-gradient(90deg,#3b82f6,#93c5fd);width:68%"></div></div>
+              </div>
+            </div>
+            <div class="track-item">
+              <div class="track-icon" style="background:rgba(6,182,212,0.2)">🎹</div>
+              <div class="track-info">
+                <div class="track-name">Synths & FX</div>
+                <div class="track-bar-wrap"><div class="track-bar-fill" style="background:linear-gradient(90deg,#06b6d4,#67e8f9);width:91%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS STRIP ──────────────────────────────────────────────────── -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="reveal">
+        <div class="stat-num grad-text">5min</div>
+        <div class="stat-label">Para criar sua música</div>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <div class="stat-num grad-text">3</div>
+        <div class="stat-label">Passos simples</div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <div class="stat-num grad-text">0</div>
+        <div class="stat-label">Conhecimento técnico</div>
+      </div>
+      <div class="reveal reveal-delay-3">
+        <div class="stat-num grad-text">∞</div>
+        <div class="stat-label">Possibilidades criativas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PROBLEM ──────────────────────────────────────────────────────── -->
+<section class="problem" id="problem">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">
+        <div class="section-label-line"></div>
+        O Problema
+      </div>
+      <h2 class="section-h2">Produção musical<br /><span class="grad-text">sempre foi difícil.</span><br />Até agora.</h2>
+      <p class="section-sub">Você não precisa mais de anos de estudo, equipamentos caros ou um estúdio para criar músicas de qualidade.</p>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-card problem-card-before reveal reveal-delay-1">
+        <div class="problem-card-label label-before">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#f87171" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+          Antes — O caminho antigo
+        </div>
+        <ul class="problem-list">
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#f87171" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+            DAWs complexas com centenas de funções
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#f87171" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+            Plugins caros que somam milhares de reais
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#f87171" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+            Semanas para produzir uma única faixa
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#f87171" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+            Precisar saber teoria musical avançada
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#f87171" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+            Alugar estúdio para gravar vocais
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#f87171" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+            Bloqueio criativo constante
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#f87171" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+            Desistir antes de publicar qualquer coisa
+          </li>
+        </ul>
+      </div>
+
+      <div class="problem-card problem-card-after reveal reveal-delay-2">
+        <div class="problem-card-label label-after">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          Agora — O caminho com IA
+        </div>
+        <ul class="problem-list">
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Você escreve um prompt em linguagem natural
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            A IA compõe, arranja e produz automaticamente
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Música pronta em menos de 2 minutos
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Você usa sua voz para personalizar o resultado
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Download por faixas separadas (stems)
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Zero bloqueio criativo — ideias infinitas
+          </li>
+          <li class="problem-item">
+            <svg class="problem-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Publicar mais, crescer mais rápido
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── METHOD ───────────────────────────────────────────────────────── -->
+<section class="method" id="method">
+  <div class="container">
+    <div class="method-header reveal">
+      <div class="section-label">
+        <div class="section-label-line"></div>
+        O Método em 3 Passos
+        <div class="section-label-line"></div>
+      </div>
+      <h2 class="section-h2">Simples assim.<br /><span class="grad-text">Rápido assim.</span></h2>
+      <p class="section-sub">Cada passo leva menos de 2 minutos. Você vai se surpreender com o resultado.</p>
+    </div>
+
+    <div class="steps">
+
+      <!-- STEP 1 -->
+      <div class="step-card step-card-1 reveal">
+        <div class="step-number step-number-1">1</div>
+        <div class="step-grid">
+          <div class="step-content">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              <span style="font-size:28px">💬</span>
+              <h3 class="step-h3">Use o ChatGPT para criar o prompt perfeito</h3>
+            </div>
+            <p class="step-desc">
+              Antes de entrar no Suno, deixe o ChatGPT fazer o trabalho pesado. Descreva o que você sente, a vibe, a energia e o estilo. Quanto mais específico, melhor a música final.
+            </p>
+            <div class="step-tips">
+              <div class="step-tip"><div class="tip-bullet tip-bullet-purple"></div>Descreva sensações e emoções, não só gênero</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-purple"></div>Mencione instrumentos específicos que quer ouvir</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-purple"></div>Fale sobre a energia: relaxante, explosiva, nostálgica</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-purple"></div>Evite citar artistas ou gravadoras diretamente</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-purple"></div><strong style="color:var(--text)">O segredo está no refinamento do prompt</strong></div>
+            </div>
+            <div style="margin-top:20px;padding:14px 16px;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:10px;font-size:13px;color:#c4b5fd">
+              💡 <strong>Dica:</strong> Peça ao ChatGPT para refinar: "torne o drop mais moderno, o build-up mais melódico, vocal mais emocional e o kick mais forte."
+            </div>
+          </div>
+          <div>
+            <div class="prompt-visual">
+              <div class="prompt-visual-label">✦ Exemplo de Prompt Gerado</div>
+              <div class="prompt-text">
+                "Crie uma música eletrônica energética com vibe <span class="prompt-tag">festival sunset</span>, vocal emocional masculino, <span class="prompt-tag">drop moderno e poderoso</span>, build-up melódico sem arpejos exagerados, bateria impactante, <span class="prompt-tag">atmosfera cinematográfica</span> e refrão extremamente memorável."
+              </div>
+              <div class="prompt-hint">
+                <span class="hint-icon">★</span>
+                Revisar antes de gerar sempre melhora o resultado.
+              </div>
+            </div>
+            <div style="margin-top:12px;padding:14px 16px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:10px;display:flex;align-items:center;gap:10px;font-size:13px;color:#34d399">
+              <span>✓</span>
+              <span>Com um bom prompt, o resultado da IA é impressionante da primeira tentativa.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-card step-card-2 reveal">
+        <div class="step-number step-number-2">2</div>
+        <div class="step-grid">
+          <div class="step-content">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              <span style="font-size:28px">🎵</span>
+              <h3 class="step-h3">Gere a música no Suno e baixe os stems</h3>
+            </div>
+            <p class="step-desc">
+              Leve seu prompt para o Suno e gere versões diferentes. Refine pequenas partes do prompt até encontrar a versão ideal. Depois, use a opção <strong style="color:#93c5fd">Download as Stems</strong> para ter cada instrumento separado.
+            </p>
+            <div class="step-tips">
+              <div class="step-tip"><div class="tip-bullet tip-bullet-blue"></div>Gere pelo menos 3 versões antes de decidir</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-blue"></div>Mude apenas uma coisa por vez no prompt</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-blue"></div>Use a mesma "seed" para variações consistentes</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-blue"></div>Baixar stems = projeto completo em faixas separadas</div>
+            </div>
+            <div style="margin-top:20px;padding:14px 16px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:10px;font-size:13px;color:#93c5fd">
+              🎛️ <strong>Stems =</strong> vocal, bateria, baixo, synths e FX separados. Você tem praticamente um projeto completo.
+            </div>
+          </div>
+          <div>
+            <div style="margin-bottom:12px">
+              <div class="flow-visual">
+                <div class="flow-item">
+                  <div class="flow-icon" style="background:rgba(124,58,237,0.2)">💬</div>
+                  <span>Prompt refinado pelo ChatGPT</span>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">
+                  <div class="flow-icon" style="background:rgba(59,130,246,0.2)">🎵</div>
+                  <span>Suno gera 3+ versões</span>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">
+                  <div class="flow-icon" style="background:rgba(6,182,212,0.2)">🔧</div>
+                  <span>Ajustes no prompt</span>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item flow-final">
+                  <div class="flow-icon" style="background:rgba(16,185,129,0.2)">⬇️</div>
+                  <span><strong>Download as Stems</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="stems-visual">
+              <div class="stem-item">
+                <div class="stem-color" style="background:#a78bfa"></div>
+                <div class="stem-info"><div class="stem-name">🎤 Vocal</div><div class="stem-sub">Pista principal</div></div>
+                <div class="stem-wv" id="stemWave1"></div>
+              </div>
+              <div class="stem-item">
+                <div class="stem-color" style="background:#60a5fa"></div>
+                <div class="stem-info"><div class="stem-name">🥁 Drums</div><div class="stem-sub">Kick, snare, hi-hat</div></div>
+                <div class="stem-wv" id="stemWave2"></div>
+              </div>
+              <div class="stem-item">
+                <div class="stem-color" style="background:#34d399"></div>
+                <div class="stem-info"><div class="stem-name">🎸 Bass</div><div class="stem-sub">Sub-baixo</div></div>
+                <div class="stem-wv" id="stemWave3"></div>
+              </div>
+              <div class="stem-item">
+                <div class="stem-color" style="background:#fbbf24"></div>
+                <div class="stem-info"><div class="stem-name">🎹 Synths</div><div class="stem-sub">Melodia + pads</div></div>
+                <div class="stem-wv" id="stemWave4"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-card step-card-3 reveal">
+        <div class="step-number step-number-3">3</div>
+        <div class="step-grid">
+          <div class="step-content">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              <span style="font-size:28px">🎙️</span>
+              <h3 class="step-h3">Troque a voz pela sua com Audiomee</h3>
+            </div>
+            <p class="step-desc">
+              A voz é o que cria conexão real com o público. Com o <strong style="color:#67e8f9">Audiomee</strong>, você treina um modelo com a sua voz e substitui o vocal gerado pelo Suno. O resultado soa como você — autêntico, original e com mais potencial viral.
+            </p>
+            <div class="step-tips">
+              <div class="step-tip"><div class="tip-bullet tip-bullet-cyan"></div>Treina em minutos com amostras simples da sua voz</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-cyan"></div>Substitui o vocal do Suno mantendo a produção original</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-cyan"></div>Cria sua identidade artística única</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-cyan"></div>Mais autenticidade = mais conexão com o público</div>
+              <div class="step-tip"><div class="tip-bullet tip-bullet-cyan"></div><strong style="color:var(--text)">Resultado: a música parece realmente sua</strong></div>
+            </div>
+          </div>
+          <div>
+            <div class="voice-visual">
+              <div class="prompt-visual-label" style="color:#67e8f9">✦ Processo no Audiomee</div>
+              <div class="voice-steps">
+                <div class="voice-step-item">
+                  <div class="voice-step-num">1</div>
+                  <span>Faça upload de amostras da sua voz (5–10 min de áudio)</span>
+                </div>
+                <div class="voice-step-item">
+                  <div class="voice-step-num">2</div>
+                  <span>A IA treina um modelo personalizado com suas características vocais</span>
+                </div>
+                <div class="voice-step-item">
+                  <div class="voice-step-num">3</div>
+                  <span>Importe o stem vocal do Suno e aplique sua voz treinada</span>
+                </div>
+                <div class="voice-step-item">
+                  <div class="voice-step-num">4</div>
+                  <span>Exporte e combine com os outros stems</span>
+                </div>
+              </div>
+              <div class="voice-result">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Música final com sua voz. 100% original.
+              </div>
+            </div>
+            <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+              <div style="text-align:center;padding:12px 8px;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.15);border-radius:10px">
+                <div style="font-size:20px;margin-bottom:4px">🎭</div>
+                <div style="font-size:11px;color:var(--muted)">Identidade artística</div>
+              </div>
+              <div style="text-align:center;padding:12px 8px;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.15);border-radius:10px">
+                <div style="font-size:20px;margin-bottom:4px">❤️</div>
+                <div style="font-size:11px;color:var(--muted)">Conexão real</div>
+              </div>
+              <div style="text-align:center;padding:12px 8px;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.15);border-radius:10px">
+                <div style="font-size:20px;margin-bottom:4px">🚀</div>
+                <div style="font-size:11px;color:var(--muted)">Mais viral</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── WHY ──────────────────────────────────────────────────────────── -->
+<section class="why" id="why">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">
+        <div class="section-label-line"></div>
+        Por Que Funciona
+      </div>
+      <h2 class="section-h2">Viralidade vence<br /><span class="grad-text">perfeição técnica.</span></h2>
+      <p class="section-sub">O jogo mudou. Hoje, velocidade e autenticidade são mais poderosas que anos de estudo.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal reveal-delay-1">
+        <div class="why-icon" style="background:rgba(124,58,237,0.15)">⚡</div>
+        <h4 class="why-h4">Velocidade vence técnica</h4>
+        <p class="why-text">Creators que publicam consistentemente vencem criadores perfeccionistas. A IA permite que você produza 10x mais conteúdo sem perder qualidade.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-2">
+        <div class="why-icon" style="background:rgba(59,130,246,0.15)">🎯</div>
+        <h4 class="why-h4">IA reduz anos de aprendizado</h4>
+        <p class="why-text">O que levava 5 anos para aprender agora é resumido em um prompt bem escrito. A barreira de entrada para criar músicas de qualidade nunca foi tão baixa.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-3">
+        <div class="why-icon" style="background:rgba(6,182,212,0.15)">🧠</div>
+        <h4 class="why-h4">Zero bloqueio criativo</h4>
+        <p class="why-text">Com IA, você nunca fica preso em uma ideia. Gere 10 versões em 20 minutos, escolha a melhor e continue criando sem parar.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-4">
+        <div class="why-icon" style="background:rgba(16,185,129,0.15)">📈</div>
+        <h4 class="why-h4">Mais música = mais chances</h4>
+        <p class="why-text">Cada música é uma chance de viralizar. Creators que usam IA publicam mais, testam mais e descobrem mais rápido o que funciona para seu público.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ───────────────────────────────────────────────────────────── -->
+<section class="cta-section" id="cta">
+  <div class="cta-bg-glow"></div>
+  <div class="container">
+    <div class="reveal">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:6px 16px;border-radius:100px;font-size:13px;color:#34d399;margin-bottom:24px">
+        <span>✓</span> Funciona para qualquer estilo musical
+      </div>
+      <h2 class="cta-h2">Você está a <span class="grad-text">5 minutos</span><br />da sua primeira<br />música viral.</h2>
+      <p class="cta-sub">O método é simples. As ferramentas são gratuitas para começar. Só falta você dar o primeiro passo.</p>
+      <a href="#method" class="cta-main-btn">Começar Agora →</a>
+      <p class="cta-microcopy">Sem cartão de crédito · Sem instalação · Sem conhecimento técnico</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FAQ ───────────────────────────────────────────────────────────── -->
+<section class="faq">
+  <div class="container">
+    <div class="method-header reveal" style="margin-bottom:48px">
+      <div class="section-label" style="justify-content:center">
+        <div class="section-label-line"></div>
+        Perguntas Frequentes
+        <div class="section-label-line"></div>
+      </div>
+      <h2 class="section-h2">Tudo que você<br />precisa saber.</h2>
+    </div>
+    <div class="faq-grid">
+
+      <div class="faq-item reveal">
+        <button class="faq-question" aria-expanded="false">
+          Preciso saber produzir música?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer"><p>Não. O método foi criado exatamente para quem não tem conhecimento de produção musical. O ChatGPT e o Suno fazem toda a parte técnica. Você só precisa saber o que quer expressar.</p></div>
+      </div>
+
+      <div class="faq-item reveal reveal-delay-1">
+        <button class="faq-question" aria-expanded="false">
+          Preciso saber cantar bem?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer"><p>Não precisa ter uma voz "perfeita". O Audiomee treina com a sua voz natural e a IA faz ajustes para que fique afinado e expressivo. Autenticidade vence perfeição técnica no mundo dos creators.</p></div>
+      </div>
+
+      <div class="faq-item reveal reveal-delay-2">
+        <button class="faq-question" aria-expanded="false">
+          Funciona para qualquer estilo musical?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer"><p>Sim. Pop, eletrônica, trap, funk, gospel, sertanejo, lo-fi, R&B — o Suno suporta centenas de estilos. A chave é descrever bem a vibe e os elementos sonoros no prompt.</p></div>
+      </div>
+
+      <div class="faq-item reveal reveal-delay-3">
+        <button class="faq-question" aria-expanded="false">
+          Posso lançar oficialmente nas plataformas?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer"><p>Com o plano pago do Suno (a partir de ~$10/mês), você tem direitos comerciais sobre as músicas geradas e pode distribuir nas plataformas de streaming. Leia sempre os termos de uso atualizados da plataforma.</p></div>
+      </div>
+
+      <div class="faq-item reveal reveal-delay-4">
+        <button class="faq-question" aria-expanded="false">
+          Preciso de estúdio ou equipamento?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer"><p>Não. Você precisa apenas de um computador ou celular com acesso à internet. Para o treinamento de voz no Audiomee, um fone de ouvido básico e um ambiente silencioso já são suficientes.</p></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div class="nav-logo-dot"></div>
+      <span class="grad-text">ViralAI</span>
+    </div>
+    <p class="footer-text">Método para criar músicas virais com inteligência artificial.</p>
+    <p class="footer-text">Feito para creators. Powered by ChatGPT · Suno · Audiomee.</p>
+  </div>
+</footer>
+
+<!-- ─── JAVASCRIPT ────────────────────────────────────────────────────── -->
+<script>
+  /* ── Scroll Progress Bar ── */
+  const progressBar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (scrollTop / docHeight * 100) + '%';
+  }, { passive: true });
+
+  /* ── Nav on scroll ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+
+  /* ── Scroll Reveal ── */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  /* ── Hero Waveform ── */
+  const heroWave = document.getElementById('heroWave');
+  if (heroWave) {
+    const barCount = 40;
+    for (let i = 0; i < barCount; i++) {
+      const bar = document.createElement('div');
+      bar.classList.add('wv-bar');
+      const delay = (Math.random() * 1.5).toFixed(2);
+      const dur = (0.8 + Math.random() * 0.8).toFixed(2);
+      bar.style.cssText = `--d:${dur}s; animation-delay:${delay}s; height:${20 + Math.random() * 28}px`;
+      heroWave.appendChild(bar);
+    }
+  }
+
+  /* ── Stem Waveforms ── */
+  function buildStemWave(id, color) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    for (let i = 0; i < 10; i++) {
+      const bar = document.createElement('div');
+      bar.classList.add('stem-wv-bar');
+      const delay = (Math.random() * 1.2).toFixed(2);
+      const dur = (0.7 + Math.random() * 0.7).toFixed(2);
+      const h = 6 + Math.floor(Math.random() * 18);
+      bar.style.cssText = `--d:${dur}s; animation-delay:${delay}s; height:${h}px; background:${color}; opacity:0.7;`;
+      el.appendChild(bar);
+    }
+  }
+  buildStemWave('stemWave1', '#a78bfa');
+  buildStemWave('stemWave2', '#60a5fa');
+  buildStemWave('stemWave3', '#34d399');
+  buildStemWave('stemWave4', '#fbbf24');
+
+  /* ── FAQ Accordion ── */
+  document.querySelectorAll('.faq-question').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const answer = item.querySelector('.faq-answer');
+      const isOpen = item.classList.contains('open');
+
+      document.querySelectorAll('.faq-item.open').forEach(openItem => {
+        openItem.classList.remove('open');
+        openItem.querySelector('.faq-answer').style.maxHeight = '0';
+        openItem.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+      });
+
+      if (!isOpen) {
+        item.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  /* ── Smooth scroll for anchor links ── */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
